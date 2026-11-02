@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# 环境与密钥
+.env
+.env.local
+.env.*.local
+
+# 运行产物
+*.log
+logs/
+data/uploads/
+
+# 前端
+node_modules/
+web/dist/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+.idea/
+
+# 文档（本地保留，不入库）
+docx/
