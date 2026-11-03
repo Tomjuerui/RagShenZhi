@@ -1,0 +1,14 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "ShenZhi PostgreSQL",
+      "Group": "ShenZhi",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "rag",
+      "Username": "postgres",
+      "Password": "postgres",
+      "SSLMode": "prefer"
+    }
+  }
+}
