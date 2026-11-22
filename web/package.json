@@ -1,0 +1,25 @@
+{
+  "name": "shenzhi-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "typecheck": "vue-tsc --noEmit",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "cytoscape": "^3.30.0",
+    "markdown-it": "^15.0.3",
+    "naive-ui": "^2.42.0",
+    "vue": "^3.5.0",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.0",
+    "typescript": "~5.7.0",
+    "vite": "^7.0.0",
+    "vue-tsc": "^2.2.0"
+  }
+}
