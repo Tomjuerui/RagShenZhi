@@ -1,0 +1,50 @@
+{"id": "q01", "category": "single", "question": "星穹科技成立于哪一年？", "gold_chunk_ids": [4049]}
+{"id": "q02", "category": "single", "question": "星穹科技的总部位于哪里？", "gold_chunk_ids": [4049]}
+{"id": "q03", "category": "single", "question": "星穹科技的CEO是谁？", "gold_chunk_ids": [4049]}
+{"id": "q04", "category": "single", "question": "星穹科技的首席架构师是谁？", "gold_chunk_ids": [4049]}
+{"id": "q05", "category": "single", "question": "星穹科技的财务负责人是谁？", "gold_chunk_ids": [4049]}
+{"id": "q06", "category": "single", "question": "星穹科技2026年的营业收入是多少？", "gold_chunk_ids": [4063]}
+{"id": "q07", "category": "single", "question": "顾棠毕业于哪所大学？", "gold_chunk_ids": [4051]}
+{"id": "q08", "category": "single", "question": "岑野通常在哪里办公？", "gold_chunk_ids": [4051]}
+{"id": "q09", "category": "single", "question": "回声计划的负责人是谁？", "gold_chunk_ids": [4053]}
+{"id": "q10", "category": "single", "question": "回声计划的总预算是多少？", "gold_chunk_ids": [4053]}
+{"id": "q11", "category": "single", "question": "回声计划分为几个阶段实施？", "gold_chunk_ids": [4053]}
+{"id": "q12", "category": "single", "question": "潮汐协议由谁代表星穹科技签署？", "gold_chunk_ids": [4055]}
+{"id": "q13", "category": "single", "question": "潮汐协议试点什么时候启动？", "gold_chunk_ids": [4055]}
+{"id": "q14", "category": "single", "question": "澜图基金的总部位于哪里？", "gold_chunk_ids": [4057]}
+{"id": "q15", "category": "single", "question": "澜图基金的投资总监是谁？", "gold_chunk_ids": [4057]}
+{"id": "q16", "category": "single", "question": "青砾实验室的主任是谁？", "gold_chunk_ids": [4059]}
+{"id": "q17", "category": "single", "question": "青砾实验室的年度预算是多少？", "gold_chunk_ids": [4059]}
+{"id": "q18", "category": "single", "question": "岚州新区管委会的副主任是谁？", "gold_chunk_ids": [4061]}
+{"id": "q19", "category": "single", "question": "星穹科技2026年的净利润是多少？", "gold_chunk_ids": [4063]}
+{"id": "q20", "category": "single", "question": "星穹科技2026年的研发投入占营业收入的多少？", "gold_chunk_ids": [4063]}
+{"id": "q21", "category": "multi", "question": "回声计划的负责人所在公司的CEO是谁？", "gold_chunk_ids": [4053, 4051], "gold_entities": ["回声计划", "岑野", "顾棠"]}
+{"id": "q22", "category": "multi", "question": "回声计划的合作实验室由谁担任主任？", "gold_chunk_ids": [4053, 4059], "gold_entities": ["回声计划", "青砾实验室", "陆迟"]}
+{"id": "q23", "category": "multi", "question": "回声计划的合作实验室位于哪座城市？", "gold_chunk_ids": [4053, 4059], "gold_entities": ["回声计划", "青砾实验室", "岚州"]}
+{"id": "q24", "category": "multi", "question": "潮汐协议的资金审批人所在机构的总部位于哪里？", "gold_chunk_ids": [4055, 4057], "gold_entities": ["潮汐协议", "沈栖", "澜图基金"]}
+{"id": "q25", "category": "multi", "question": "潮汐协议的签署人所在公司的首席架构师是谁？", "gold_chunk_ids": [4055, 4051], "gold_entities": ["潮汐协议", "顾棠", "岑野"]}
+{"id": "q26", "category": "multi", "question": "岚州新区管委会副主任负责监管哪份协议？", "gold_chunk_ids": [4061, 4055], "gold_entities": ["周叙", "岚州新区管委会", "潮汐协议"]}
+{"id": "q27", "category": "multi", "question": "回声计划的预算管理者向谁汇报？", "gold_chunk_ids": [4053, 4051], "gold_entities": ["回声计划", "岑野", "顾棠"]}
+{"id": "q28", "category": "multi", "question": "顾棠的母校与哪家投资机构位于同一座城市？", "gold_chunk_ids": [4051, 4057], "gold_entities": ["顾棠", "霁城大学", "澜图基金"]}
+{"id": "q29", "category": "multi", "question": "B轮领投机构的投资总监审批了哪份协议的资金？", "gold_chunk_ids": [4057, 4055], "gold_entities": ["澜图基金", "沈栖", "潮汐协议"]}
+{"id": "q30", "category": "multi", "question": "顾棠担任CEO的公司，与哪家机构共建了声学联合实验室？", "gold_chunk_ids": [4051, 4059], "gold_entities": ["顾棠", "星穹科技", "青砾实验室"]}
+{"id": "q31", "category": "multi", "question": "回声计划第一阶段验收的主持人属于哪家机构？", "gold_chunk_ids": [4063, 4059], "gold_entities": ["回声计划", "陆迟", "青砾实验室"]}
+{"id": "q32", "category": "multi", "question": "潮汐协议的监管人分管哪些工作？", "gold_chunk_ids": [4055, 4061], "gold_entities": ["潮汐协议", "周叙", "岚州新区管委会"]}
+{"id": "q33", "category": "multi", "question": "潮汐协议试点获批后，管委会为哪家实验室安排了配套资金？", "gold_chunk_ids": [4055, 4061], "gold_entities": ["潮汐协议", "岚州新区管委会", "青砾实验室"]}
+{"id": "q34", "category": "multi", "question": "完成B轮融资的公司，其首席架构师负责哪个项目？", "gold_chunk_ids": [4063, 4051, 4053], "gold_entities": ["星穹科技", "岑野", "回声计划"]}
+{"id": "q35", "category": "multi", "question": "B轮领投机构的投资总监是谁？", "gold_chunk_ids": [4063, 4057], "gold_entities": ["澜图基金", "沈栖", "星穹科技"]}
+{"id": "q36", "category": "multi", "question": "潮汐协议试点启动时间与回声计划立项时间相隔多少个月？", "gold_chunk_ids": [4055, 4063], "gold_entities": ["潮汐协议", "试点", "回声计划"]}
+{"id": "q37", "category": "multi", "question": "回声计划的总预算约相当于星穹科技2026年营业收入的多少？", "gold_chunk_ids": [4053, 4063], "gold_entities": ["回声计划", "星穹科技", "预算"]}
+{"id": "q38", "category": "multi", "question": "岚州新区安排的配套资金约为青砾实验室年度预算的多少？", "gold_chunk_ids": [4061, 4059], "gold_entities": ["岚州新区管委会", "青砾实验室", "配套资金"]}
+{"id": "q39", "category": "multi", "question": "签署潮汐协议的公司主导的回声计划由谁资助？", "gold_chunk_ids": [4055, 4053], "gold_entities": ["潮汐协议", "星穹科技", "澜图基金"]}
+{"id": "q40", "category": "multi", "question": "星穹科技计划2028年在哪座城市设立研发中心？该城市有哪家投资机构总部？", "gold_chunk_ids": [4063, 4057], "gold_entities": ["星穹科技", "霁城", "澜图基金"]}
+{"id": "q41", "category": "unanswerable", "question": "潮汐协议的违约金是多少？", "gold_chunk_ids": []}
+{"id": "q42", "category": "unanswerable", "question": "岚州新区的区长是谁？", "gold_chunk_ids": []}
+{"id": "q43", "category": "unanswerable", "question": "青砾实验室的占地面积是多少？", "gold_chunk_ids": []}
+{"id": "q44", "category": "unanswerable", "question": "星穹科技2025年的营业收入是多少？", "gold_chunk_ids": []}
+{"id": "q45", "category": "unanswerable", "question": "澜图基金的注册资本是多少？", "gold_chunk_ids": []}
+{"id": "q46", "category": "unanswerable", "question": "岚石资本的投资总监是谁？", "gold_chunk_ids": []}
+{"id": "q47", "category": "unanswerable", "question": "回声计划第二阶段的验收时间是什么时候？", "gold_chunk_ids": []}
+{"id": "q48", "category": "unanswerable", "question": "顾棠的籍贯是哪里？", "gold_chunk_ids": []}
+{"id": "q49", "category": "unanswerable", "question": "星穹科技在海外设有几个办事处？", "gold_chunk_ids": []}
+{"id": "q50", "category": "unanswerable", "question": "潮汐协议试点覆盖了多少家企业？", "gold_chunk_ids": []}
