@@ -1,6 +1,6 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
-from sqlalchemy import select, text
+from sqlalchemy import or_, select, text
 from sqlalchemy.orm import Session
 
 from app.models import Chunk, Document
@@ -17,6 +17,7 @@ class ChunkHit:
     content: str
     token_count: int
     score: float
+    meta: dict = field(default_factory=dict)
 
 
 def search_chunks(
@@ -42,10 +43,17 @@ def search_chunks(
             Document.title,
             Chunk.content,
             Chunk.token_count,
+            Chunk.meta,
             (1 - distance).label("score"),
         )
         .join(Document, Document.id == Chunk.doc_id)
-        .where(Chunk.kb_id == kb_id)
+        .where(
+            Chunk.kb_id == kb_id,
+            or_(
+                Document.active_index_version == 0,
+                Chunk.index_version == Document.active_index_version,
+            ),
+        )
         .order_by(distance)
         .limit(top_k)
     )
@@ -63,6 +71,7 @@ def search_chunks(
                 content=row.content,
                 token_count=row.token_count,
                 score=round(score, 6),
+                meta=row.meta or {},
             )
         )
     return hits

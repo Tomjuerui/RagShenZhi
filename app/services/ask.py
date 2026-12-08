@@ -254,7 +254,18 @@ def _knowledge_items(
             "source_type": "vector",
             "ref_id": str(hit.chunk_id),
             "score": round(hit.score, 3),
-            "meta": {"doc_id": hit.doc_id, "title": hit.title},
+            "meta": {
+                "doc_id": hit.doc_id,
+                "title": hit.title,
+                "chunk_uid": hit.meta.get("uid"),
+                "index_version": hit.meta.get("index_version"),
+                "kind": hit.meta.get("kind", "text"),
+                "section_path": hit.meta.get("section_path", []),
+                "table_no": hit.meta.get("table_no"),
+                "row_start": hit.meta.get("row_start"),
+                "row_end": hit.meta.get("row_end"),
+                "figure_no": hit.meta.get("figure_no"),
+            },
         }
         for hit in hits
     )

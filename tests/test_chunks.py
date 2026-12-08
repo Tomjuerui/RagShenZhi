@@ -170,6 +170,13 @@ def test_chunks_fields(client: TestClient, created_kbs: list[int]) -> None:
         "content": "chunk-0",
         "token_count": 1,
         "hit_count": 0,
+        "kind": "text",
+        "section_path": [],
+        "table_no": None,
+        "figure_no": None,
+        "asset_id": None,
+        "asset_url": None,
+        "meta": {},
     }
 
 

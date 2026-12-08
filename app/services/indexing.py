@@ -97,6 +97,8 @@ def prepare_index(
             document.embed_status = "pending"
         else:
             document.graph_status = "pending"
+    document.pipeline_status = "CHUNKING"
+    document.pipeline_stage = "chunk"
     if payload.force:
         document.retry_count = 0
     document.updated_at = datetime.now(UTC)
@@ -196,6 +198,9 @@ def _run_locked(
                 session, document, kb, embedder, counter
             )
             document.embed_status = "failed" if vector_error else "done"
+            if not vector_error and document.active_index_version == 0:
+                # 兼容旧 run_index_job 调用；新文档首次索引后对外可见
+                document.active_index_version = 1
             document.updated_at = datetime.now(UTC)
             session.commit()
 

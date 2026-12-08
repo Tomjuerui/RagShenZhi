@@ -9,6 +9,7 @@ from app.models import (
     ChunkPageOut,
     Document,
     DocumentOut,
+    DocumentProgressOut,
     GraphViewOut,
 )
 from app.services import documents as doc_service
@@ -67,6 +68,17 @@ def list_chunks(
                 content=chunk.content,
                 token_count=chunk.token_count,
                 hit_count=chunk.hit_count,
+                kind=(chunk.meta or {}).get("kind", "text"),
+                section_path=(chunk.meta or {}).get("section_path", []),
+                table_no=(chunk.meta or {}).get("table_no"),
+                figure_no=(chunk.meta or {}).get("figure_no"),
+                asset_id=(chunk.meta or {}).get("asset_id"),
+                asset_url=(
+                    f"/api/assets/{(chunk.meta or {}).get('asset_id')}/image"
+                    if (chunk.meta or {}).get("asset_id")
+                    else None
+                ),
+                meta=chunk.meta or {},
             )
             for chunk in chunks
         ],
@@ -74,6 +86,11 @@ def list_chunks(
         page=page,
         size=size,
     )
+
+
+@router.get("/documents/{doc_id}/progress", response_model=DocumentProgressOut)
+def get_document_progress(doc_id: int, session: SessionDep) -> DocumentProgressOut:
+    return DocumentProgressOut(**doc_service.get_document_progress(session, doc_id))
 
 
 @router.get("/documents/{doc_id}/graph", response_model=GraphViewOut)

@@ -3,8 +3,8 @@ import threading
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 
-from app.services.indexing import run_index_job
 from app.services.memory_extract import MemoryJob, run_memory_job
+from app.services.pipeline import run_document_pipeline
 
 logger = logging.getLogger("app.workers")
 
@@ -21,6 +21,12 @@ _inflight_lock = threading.Lock()
 def is_index_inflight(doc_id: int) -> bool:
     with _inflight_lock:
         return doc_id in _inflight
+
+
+def submit_document_pipeline(
+    doc_id: int, types: tuple[str, ...] = ("vector", "graph")
+) -> bool:
+    return submit_index_job(doc_id, types)
 
 
 def submit_index_job(
@@ -42,7 +48,7 @@ def submit_index_job(
 
 def _run_index_job(doc_id: int, types: tuple[str, ...]) -> None:
     try:
-        run_index_job(doc_id, types=types)
+        run_document_pipeline(doc_id, types=types)
     except Exception:
         logger.exception("index_job_crashed", extra={"doc_id": doc_id})
     finally:

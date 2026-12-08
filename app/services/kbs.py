@@ -8,14 +8,23 @@ from app.rag.graph_store import GraphStoreError, get_graph_store
 KB_NOT_FOUND = "KB_NOT_FOUND"
 GRAPH_DELETE_FAILED = "GRAPH_DELETE_FAILED"
 ACTIVE_STATUSES = ("pending", "running")
+PIPELINE_ACTIVE_STATUSES = (
+    "PARSING",
+    "ENRICHING",
+    "CHUNKING",
+    "EMBEDDING",
+    "INDEXING",
+)
 
 _ACTIVE_DOC = or_(
     Document.embed_status.in_(ACTIVE_STATUSES),
     Document.graph_status.in_(ACTIVE_STATUSES),
+    Document.pipeline_status.in_(PIPELINE_ACTIVE_STATUSES),
 )
 _FAILED_DOC = or_(
     Document.embed_status == "failed",
     Document.graph_status == "failed",
+    Document.pipeline_status == "FAILED",
 )
 
 
@@ -73,6 +82,9 @@ def delete_kb(session: Session, kb_id: int) -> None:
             or_(
                 Document.embed_status == "running",
                 Document.graph_status == "running",
+                Document.pipeline_status.in_(
+                    ("PARSING", "ENRICHING", "CHUNKING", "EMBEDDING", "INDEXING")
+                ),
             ),
         )
     ) or 0
