@@ -59,6 +59,37 @@ class Document(Base):
     )
     title: Mapped[str] = mapped_column(Text, nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False)
+    source_format: Mapped[str | None] = mapped_column(Text, nullable=True)
+    original_sha256: Mapped[str | None] = mapped_column(Text, nullable=True)
+    original_size: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    storage_key: Mapped[str | None] = mapped_column(Text, nullable=True)
+    parser_name: Mapped[str | None] = mapped_column(Text, nullable=True)
+    parser_version: Mapped[str | None] = mapped_column(Text, nullable=True)
+    parse_version: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default=text("1")
+    )
+    active_index_version: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default=text("0")
+    )
+    pipeline_status: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default=text("'UPLOADED'")
+    )
+    pipeline_stage: Mapped[str | None] = mapped_column(Text, nullable=True)
+    stage_progress: Mapped[dict[str, object]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    stage_attempts: Mapped[dict[str, object]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    stage_errors: Mapped[list[object]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'[]'::jsonb")
+    )
+    warnings: Mapped[list[object]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'[]'::jsonb")
+    )
+    metadata_json: Mapped[dict[str, object]] = mapped_column(
+        "metadata", JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
     embed_status: Mapped[str] = mapped_column(
         Text, nullable=False, server_default=text("'pending'")
     )
@@ -96,8 +127,73 @@ class Chunk(Base):
     content: Mapped[str] = mapped_column(Text, nullable=False)
     token_count: Mapped[int] = mapped_column(Integer, nullable=False)
     embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIM), nullable=False)
+    uid: Mapped[str | None] = mapped_column(Text, nullable=True)
+    index_version: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default=text("1")
+    )
+    meta: Mapped[dict[str, object]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
     hit_count: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
     created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+class DocumentAsset(Base):
+    __tablename__ = "document_asset"
+    __table_args__ = (
+        Index("asset_doc_idx", "doc_id", "kind"),
+        Index("asset_sha_idx", "sha256"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    doc_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("document.id", ondelete="CASCADE"), nullable=False
+    )
+    parse_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    kind: Mapped[str] = mapped_column(Text, nullable=False)
+    figure_no: Mapped[str | None] = mapped_column(Text, nullable=True)
+    table_no: Mapped[str | None] = mapped_column(Text, nullable=True)
+    caption: Mapped[str | None] = mapped_column(Text, nullable=True)
+    sha256: Mapped[str] = mapped_column(Text, nullable=False)
+    content_type: Mapped[str] = mapped_column(Text, nullable=False)
+    storage_key: Mapped[str] = mapped_column(Text, nullable=False)
+    size_bytes: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    width_cm: Mapped[float | None] = mapped_column(REAL, nullable=True)
+    height_cm: Mapped[float | None] = mapped_column(REAL, nullable=True)
+    page_no: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    bbox: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
+    sheet_name: Mapped[str | None] = mapped_column(Text, nullable=True)
+    cell_range: Mapped[str | None] = mapped_column(Text, nullable=True)
+    image_class: Mapped[str | None] = mapped_column(Text, nullable=True)
+    class_confidence: Mapped[float | None] = mapped_column(REAL, nullable=True)
+    classifier: Mapped[str | None] = mapped_column(Text, nullable=True)
+    classifier_version: Mapped[str | None] = mapped_column(Text, nullable=True)
+    ocr_raw: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
+    ocr_model: Mapped[str | None] = mapped_column(Text, nullable=True)
+    ocr_version: Mapped[str | None] = mapped_column(Text, nullable=True)
+    vlm_raw: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
+    vlm_model: Mapped[str | None] = mapped_column(Text, nullable=True)
+    prompt_version: Mapped[str | None] = mapped_column(Text, nullable=True)
+    final_card: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
+    field_provenance: Mapped[dict[str, object] | None] = mapped_column(
+        JSONB, nullable=True
+    )
+    conflicts: Mapped[list[object] | None] = mapped_column(JSONB, nullable=True)
+    confidence: Mapped[float | None] = mapped_column(REAL, nullable=True)
+    status: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default=text("'stored'")
+    )
+    review_status: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default=text("'auto'")
+    )
+    review_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
 
@@ -255,6 +351,12 @@ class DocumentOut(BaseModel):
     graph_status: str
     error: str | None
     retry_count: int
+    source_format: str | None = None
+    parse_version: int = 1
+    active_index_version: int = 0
+    pipeline_status: str = "UPLOADED"
+    pipeline_stage: str | None = None
+    warnings: list[object] = Field(default_factory=list)
     created_at: datetime
     updated_at: datetime
 
@@ -332,6 +434,13 @@ class ChunkOut(BaseModel):
     content: str
     token_count: int
     hit_count: int
+    kind: str = "text"
+    section_path: list[str] = Field(default_factory=list)
+    table_no: str | None = None
+    figure_no: str | None = None
+    asset_id: int | None = None
+    asset_url: str | None = None
+    meta: dict[str, object] = Field(default_factory=dict)
 
 
 class ChunkPageOut(BaseModel):
@@ -339,6 +448,39 @@ class ChunkPageOut(BaseModel):
     total: int
     page: int
     size: int
+
+
+class DocumentProgressOut(BaseModel):
+    doc_id: int
+    pipeline_status: str
+    pipeline_stage: str | None
+    active_index_version: int
+    progress: dict[str, object] = Field(default_factory=dict)
+    counts: dict[str, object] = Field(default_factory=dict)
+    warnings: list[object] = Field(default_factory=list)
+    error: str | None = None
+
+
+class DocumentAssetOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    doc_id: int
+    kind: str
+    figure_no: str | None
+    table_no: str | None
+    caption: str | None
+    content_type: str
+    sha256: str
+    status: str
+    review_status: str = "auto"
+    final_card: dict[str, object] | None = None
+    asset_url: str | None = None
+
+
+class AssetReviewIn(BaseModel):
+    review_status: str = Field(pattern="^(auto|needs_review|reviewed|rejected)$")
+    review_note: str | None = Field(default=None, max_length=2000)
 
 
 class GraphVertexOut(BaseModel):

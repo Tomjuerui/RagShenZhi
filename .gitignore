@@ -17,6 +17,10 @@ htmlcov/
 *.log
 logs/
 data/uploads/
+data/assets/
+data/figures/
+data/originals/
+data/manifests/
 
 # 前端
 node_modules/

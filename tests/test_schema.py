@@ -13,6 +13,7 @@ EXPECTED_TABLES = {
     "kb",
     "document",
     "chunk",
+    "document_asset",
     "conversation",
     "message",
     "memory",
