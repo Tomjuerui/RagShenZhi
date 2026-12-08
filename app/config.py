@@ -32,6 +32,13 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr = SecretStr("")  # 空表示未配置，不阻塞空应用启动
     llm_model: str = "glm-5.1"
     llm_timeout: int = 60
+    vlm_base_url: str = "http://127.0.0.1:8080/v1"
+    vlm_api_key: SecretStr = SecretStr("")
+    vlm_model: str = ""
+    vlm_timeout: int = 60
+    large_table_rows: int = 500
+    large_table_chars: int = 20000
+    large_table_sample_rows: int = 5
 
 
 @lru_cache(maxsize=1)
