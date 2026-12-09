@@ -45,6 +45,30 @@ const STATUS_TYPE: Record<string, TagType> = {
   done: "success",
   failed: "error",
 };
+const PIPELINE_TEXT: Record<string, string> = {
+  UPLOADED: "待索引",
+  PARSING: "解析中",
+  ENRICHING: "图片增强",
+  CHUNKING: "切片中",
+  EMBEDDING: "向量化",
+  INDEXING: "索引中",
+  COMPLETED: "完成",
+  COMPLETED_WITH_WARNINGS: "完成（有警告）",
+  FAILED: "失败",
+  CANCELLED: "已取消",
+};
+const PIPELINE_TYPE: Record<string, TagType> = {
+  UPLOADED: "default",
+  PARSING: "info",
+  ENRICHING: "info",
+  CHUNKING: "info",
+  EMBEDDING: "info",
+  INDEXING: "info",
+  COMPLETED: "success",
+  COMPLETED_WITH_WARNINGS: "warning",
+  FAILED: "error",
+  CANCELLED: "default",
+};
 
 const message = useMessage();
 const kbs = ref<KB[]>([]);
@@ -114,6 +138,14 @@ function statusText(status: string): string {
 
 function statusType(status: string): TagType {
   return STATUS_TYPE[status] ?? "default";
+}
+
+function pipelineText(status?: string): string {
+  return status ? (PIPELINE_TEXT[status] ?? status) : "-";
+}
+
+function pipelineType(status?: string): TagType {
+  return status ? (PIPELINE_TYPE[status] ?? "default") : "default";
 }
 
 function stopPolling(): void {
@@ -321,6 +353,16 @@ const columns: DataTableColumns<DocumentItem> = [
       ]),
   },
   {
+    title: "处理状态",
+    key: "pipeline_status",
+    render: (row) =>
+      h(
+        NTag,
+        { type: pipelineType(row.pipeline_status) },
+        { default: () => pipelineText(row.pipeline_status) },
+      ),
+  },
+  {
     title: "向量状态",
     key: "embed_status",
     render: (row) =>
@@ -518,7 +560,7 @@ onBeforeUnmount(stopPolling);
             <n-upload
               :custom-request="handleUpload"
               :show-file-list="false"
-              accept=".pdf,.docx,.txt,.md"
+              accept=".pdf,.docx,.xlsx,.txt,.md"
             >
               <n-button type="primary">
                 上传到「<span class="upload-target">{{ selectedKb.name }}</span>」

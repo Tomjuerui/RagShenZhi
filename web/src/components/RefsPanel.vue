@@ -78,6 +78,36 @@ function vectorTitle(ref: RetrievalRef): string {
   return metaString(ref, "title") || `文档 #${metaString(ref, "doc_id")}`;
 }
 
+function metaPath(ref: RetrievalRef): string {
+  const value = ref.meta.section_path;
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string").join(" / ")
+    : "";
+}
+
+function locationText(ref: RetrievalRef): string {
+  const parts: string[] = [];
+  const path = metaPath(ref);
+  if (path) {
+    parts.push(path);
+  }
+  const tableNo = metaString(ref, "table_no");
+  if (tableNo) {
+    const start = metaNumber(ref, "row_start");
+    const end = metaNumber(ref, "row_end");
+    parts.push(
+      start !== null && end !== null
+        ? `${tableNo} L${start}-L${end}`
+        : tableNo,
+    );
+  }
+  const figureNo = metaString(ref, "figure_no");
+  if (figureNo) {
+    parts.push(figureNo);
+  }
+  return parts.join(" · ");
+}
+
 function relationLabel(ref: RetrievalRef): string {
   const sourceKey = metaString(ref, "source_key");
   const targetKey = metaString(ref, "target_key");
@@ -145,6 +175,9 @@ function chunkIds(ref: RetrievalRef): number[] {
             切片 #{{ ref.ref_id }}
             <template v-if="metaString(ref, 'doc_id')">
               · 文档 #{{ metaString(ref, "doc_id") }}
+            </template>
+            <template v-if="locationText(ref)">
+              · {{ locationText(ref) }}
             </template>
           </div>
           <div class="ref-score-row">

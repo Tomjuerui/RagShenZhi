@@ -125,6 +125,14 @@ watch(pageNo, () => {
                     #{{ chunk.chunk_id }}
                   </n-tag>
                   <n-tag
+                    v-if="chunk.kind"
+                    size="small"
+                    :type="chunk.kind === 'text' ? 'default' : 'warning'"
+                    :bordered="false"
+                  >
+                    {{ chunk.kind }}
+                  </n-tag>
+                  <n-tag
                     size="small"
                     :type="chunk.hit_count > 0 ? 'success' : 'default'"
                     :bordered="false"
@@ -132,12 +140,24 @@ watch(pageNo, () => {
                     命中 {{ chunk.hit_count }}
                   </n-tag>
                   <n-text depth="3">{{ chunk.token_count }} tokens</n-text>
+                  <n-text v-if="chunk.section_path?.length" depth="3">
+                    {{ chunk.section_path.join(" / ") }}
+                  </n-text>
+                  <n-text v-if="chunk.table_no" depth="3">
+                    {{ chunk.table_no }}
+                  </n-text>
+                  <n-text v-if="chunk.figure_no" depth="3">
+                    {{ chunk.figure_no }}
+                  </n-text>
                 </n-space>
                 <n-button size="tiny" quaternary @click="handleCopy(chunk)">
                   复制
                 </n-button>
               </div>
             </template>
+            <div v-if="chunk.asset_url" class="chunk-figure">
+              <img :src="chunk.asset_url" :alt="chunk.figure_no || '图片'" />
+            </div>
             <pre class="chunk-content">{{ chunk.content }}</pre>
           </n-card>
           <n-pagination

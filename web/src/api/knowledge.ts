@@ -1,6 +1,7 @@
 import type {
   ChunkPage,
   DocumentItem,
+  DocumentProgress,
   GraphView,
   IndexTrigger,
   KB,
@@ -43,6 +44,10 @@ export function listChunks(
   size = 20,
 ): Promise<ChunkPage> {
   return get<ChunkPage>(`/documents/${docId}/chunks?page=${page}&size=${size}`);
+}
+
+export function getDocumentProgress(docId: number): Promise<DocumentProgress> {
+  return get<DocumentProgress>(`/documents/${docId}/progress`);
 }
 
 export function getDocumentGraph(docId: number): Promise<GraphView> {

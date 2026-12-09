@@ -21,6 +21,12 @@ export interface DocumentItem {
   graph_status: IndexStatus;
   error: string | null;
   retry_count: number;
+  source_format?: string | null;
+  parse_version?: number;
+  active_index_version?: number;
+  pipeline_status?: string;
+  pipeline_stage?: string | null;
+  warnings?: unknown[];
   created_at: string;
   updated_at: string;
 }
@@ -30,6 +36,13 @@ export interface ChunkItem {
   content: string;
   token_count: number;
   hit_count: number;
+  kind?: string;
+  section_path?: string[];
+  table_no?: string | null;
+  figure_no?: string | null;
+  asset_id?: number | null;
+  asset_url?: string | null;
+  meta?: Record<string, unknown>;
 }
 
 export interface ChunkPage {
@@ -37,6 +50,17 @@ export interface ChunkPage {
   total: number;
   page: number;
   size: number;
+}
+
+export interface DocumentProgress {
+  doc_id: number;
+  pipeline_status: string;
+  pipeline_stage: string | null;
+  active_index_version: number;
+  progress: Record<string, unknown>;
+  counts: Record<string, unknown>;
+  warnings: unknown[];
+  error: string | null;
 }
 
 export interface IndexTrigger {
