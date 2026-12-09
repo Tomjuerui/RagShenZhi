@@ -17,6 +17,20 @@ def test_chunk_meta_builder_extracts_table_and_section() -> None:
     assert meta["uid"].startswith("c_")
 
 
+def test_chunk_meta_builder_prefers_dominant_table() -> None:
+    builder = ChunkMetaBuilder("doc-sha")
+    meta = builder.build(
+        "表3#10｜供应商=甲\n表3#11｜供应商=乙\n"
+        "表4#1｜设备=涂布机\n表4#2｜设备=卷绕机\n表4#3｜设备=叠片机\n"
+        "总行数=600；列数=6；完整表已保存为表资产",
+        0,
+    )
+
+    assert meta["table_no"] == "表4"
+    assert meta["row_start"] == 1
+    assert meta["row_end"] == 600
+
+
 def test_chunk_meta_builder_extracts_figure() -> None:
     builder = ChunkMetaBuilder("doc-sha")
     meta = builder.build("# 图说\n\n图6　产能\n[图片]\n图6｜L1：良率=96.2%", 0)

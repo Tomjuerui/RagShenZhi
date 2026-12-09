@@ -2,6 +2,7 @@ import hashlib
 import logging
 import re
 import time
+from collections import Counter
 from datetime import UTC, datetime
 
 import psycopg
@@ -33,7 +34,8 @@ CANCELLED = "CANCELLED"
 MAX_ERROR_LEN = 1000
 
 _TABLE_ROW_RE = re.compile(r"(表[0-9A-Za-z]+)#(\d+)")
-_FIGURE_RE = re.compile(r"(图[0-9A-Za-z]+)｜")
+_FIGURE_RE = re.compile(r"(图[0-9A-Za-z]+)(?:｜|\s)")
+_TABLE_TOTAL_RE = re.compile(r"总行数=(\d+)")
 _HEADING_RE = re.compile(r"^(#{1,6})\s+(.+)$")
 
 
@@ -54,9 +56,18 @@ class ChunkMetaBuilder:
         if table_matches:
             kind = "table"
             table_nos = [table_no for table_no, _ in table_matches]
-            rows = [int(row) for _, row in table_matches]
-            table_no = table_nos[0]
-            row_start, row_end = min(rows), max(rows)
+            counts = Counter(table_nos)
+            table_no = max(
+                counts, key=lambda name: (counts[name], -table_nos.index(name))
+            )
+            rows = [
+                int(row) for match_no, row in table_matches if match_no == table_no
+            ]
+            total_match = _TABLE_TOTAL_RE.search(text)
+            if total_match:
+                row_start, row_end = 1, int(total_match.group(1))
+            else:
+                row_start, row_end = min(rows), max(rows)
             figure_no = None
         elif figure_matches or "[图片]" in text:
             kind = "figure"
