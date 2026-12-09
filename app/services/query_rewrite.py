@@ -16,9 +16,9 @@ from app.services.short_memory import HistoryMessage, load_short_history
 
 logger = logging.getLogger("app.query_rewrite")
 
-REWRITE_TIMEOUT = 8.0
+REWRITE_TIMEOUT = 20.0
 REWRITE_HISTORY_MESSAGES = 4
-REWRITE_MAX_TOKENS = 128
+REWRITE_MAX_TOKENS = 512
 REWRITE_MAX_CHARS = 500
 
 SYSTEM_PROMPT = "你是检索查询改写器，只输出改写后的问题。"
