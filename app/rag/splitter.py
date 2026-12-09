@@ -41,21 +41,30 @@ class BgeTokenCounter:
     def count(self, text: str) -> int:
         return len(self._tokenizer.encode(text, add_special_tokens=False))
 
+    def _offsets(self, text: str) -> list[tuple[int, int]]:
+        encoding = self._tokenizer(
+            text,
+            add_special_tokens=False,
+            return_offsets_mapping=True,
+        )
+        return encoding["offset_mapping"]
+
     def split(self, text: str, max_tokens: int) -> list[str]:
-        token_ids = self._tokenizer.encode(text, add_special_tokens=False)
-        return [
-            self._tokenizer.decode(
-                token_ids[start : start + max_tokens],
-                skip_special_tokens=True,
-            )
-            for start in range(0, len(token_ids), max_tokens)
-        ]
+        # BERT 系中文 tokenizer 的 decode 会在汉字之间补空格，按字符偏移切原文才不丢格式
+        offsets = self._offsets(text)
+        pieces: list[str] = []
+        for start in range(0, len(offsets), max_tokens):
+            end = min(start + max_tokens, len(offsets))
+            pieces.append(text[offsets[start][0] : offsets[end - 1][1]])
+        return pieces
 
     def tail(self, text: str, token_count: int) -> str:
         if token_count <= 0:
             return ""
-        token_ids = self._tokenizer.encode(text, add_special_tokens=False)
-        return self._tokenizer.decode(token_ids[-token_count:], skip_special_tokens=True)
+        offsets = self._offsets(text)
+        if len(offsets) <= token_count:
+            return text
+        return text[offsets[-token_count][0] :]
 
 
 @lru_cache(maxsize=1)
