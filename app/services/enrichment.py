@@ -198,6 +198,16 @@ def _card_numbers(card: dict) -> set[str]:
     return numbers
 
 
+def _as_text_list(value: object) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, list):
+        return [str(item) for item in value if str(item).strip()]
+    return [str(value)]
+
+
 def merge_card_with_ocr(card: dict, ocr: OcrResult | None) -> tuple[dict, list[str]]:
     conflicts: list[str] = []
     if ocr is None or not ocr.text:
@@ -206,8 +216,7 @@ def merge_card_with_ocr(card: dict, ocr: OcrResult | None) -> tuple[dict, list[s
     missing = [number for number in _card_numbers(card) if number not in ocr_numbers]
     if missing:
         conflicts.extend(missing)
-        card.setdefault("uncertain", [])
-        card["uncertain"].extend(missing)
+        card["uncertain"] = _as_text_list(card.get("uncertain")) + missing
     return card, conflicts
 
 
@@ -222,8 +231,9 @@ def render_figure_card(card: dict | None, figure_no: str | None) -> str:
         lines.append(f"{prefix}｜{row}")
     for row in card.get("relation_rows", []):
         lines.append(f"{prefix}｜{row}")
-    if card.get("uncertain"):
-        lines.append("不确定项：" + "；".join(str(item) for item in card["uncertain"]))
+    uncertain = _as_text_list(card.get("uncertain"))
+    if uncertain:
+        lines.append("不确定项：" + "；".join(uncertain))
     return "\n".join(lines)
 
 

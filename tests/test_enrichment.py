@@ -54,10 +54,30 @@ def test_render_figure_card_rows() -> None:
     assert render_figure_card(card, "图6") == "图意：产能利用率\n图6｜L1：利用率=78%"
 
 
+def test_render_figure_card_uncertain_string_is_not_split() -> None:
+    card = {
+        "summary": "组织架构",
+        "data_rows": [],
+        "relation_rows": ["罗敏--汇报-->陈立行"],
+        "uncertain": "图中箭头方向表述不一致",
+    }
+    text = render_figure_card(card, "图1")
+
+    assert "不确定项：图中箭头方向表述不一致" in text
+
+
 def test_merge_card_reports_number_conflicts() -> None:
     card = {"data_rows": ["L1：利用率=78%"]}
     ocr = OcrResult(text="L1 70%")
     merged, conflicts = merge_card_with_ocr(card, ocr)
 
     assert "78%" in conflicts
+    assert "78%" in merged["uncertain"]
+
+
+def test_merge_card_keeps_string_uncertain_as_one_item() -> None:
+    card = {"data_rows": ["L1：利用率=78%"], "uncertain": "箭头方向不一致"}
+    merged, _ = merge_card_with_ocr(card, OcrResult(text="L1 70%"))
+
+    assert merged["uncertain"][0] == "箭头方向不一致"
     assert "78%" in merged["uncertain"]
