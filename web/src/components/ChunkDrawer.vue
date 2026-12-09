@@ -18,6 +18,7 @@ import { computed, ref, watch } from "vue";
 import { listChunks } from "../api/knowledge";
 import type { ChunkItem, ChunkPage, DocumentItem } from "../types";
 import { copyText } from "../utils/clipboard";
+import AssetImage from "./AssetImage.vue";
 
 const PAGE_SIZE = 20;
 
@@ -156,7 +157,7 @@ watch(pageNo, () => {
               </div>
             </template>
             <div v-if="chunk.asset_url" class="chunk-figure">
-              <img :src="chunk.asset_url" :alt="chunk.figure_no || '图片'" />
+              <AssetImage :src="chunk.asset_url" :alt="chunk.figure_no || '图片'" />
             </div>
             <pre class="chunk-content">{{ chunk.content }}</pre>
           </n-card>

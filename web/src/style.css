@@ -859,6 +859,22 @@ body {
   gap: 8px;
 }
 
+.chunk-figure {
+  margin: 8px 0 12px;
+}
+
+.chunk-figure img {
+  display: block;
+  max-width: 100%;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+}
+
+.asset-error {
+  color: #c0392b;
+  font-size: 12px;
+}
+
 @media (max-width: 720px) {
   .page {
     padding: 20px 14px 40px;
