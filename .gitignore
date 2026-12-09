@@ -16,11 +16,7 @@ htmlcov/
 # 运行产物
 *.log
 logs/
-data/uploads/
-data/assets/
-data/figures/
-data/originals/
-data/manifests/
+data/
 
 # 前端
 node_modules/
