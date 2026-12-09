@@ -40,6 +40,7 @@ class LlmClient:
         api_key: str,
         model: str,
         timeout: float = 60.0,
+        reasoning_effort: str = "",
     ) -> None:
         self._client = OpenAI(
             base_url=base_url.rstrip("/"),
@@ -49,28 +50,14 @@ class LlmClient:
         )
         self._model = model
         self._timeout = timeout
+        self._reasoning_effort = reasoning_effort
 
-    def chat_with_usage(
-        self,
-        messages: list[dict[str, str]],
-        *,
-        timeout: float | None = None,
-        temperature: float = 0.0,
-        max_tokens: int = 4096,
-    ) -> LlmReply:
-        try:
-            completion = self._client.chat.completions.create(
-                model=self._model,
-                messages=messages,
-                temperature=temperature,
-                max_tokens=max_tokens,
-                timeout=self._timeout if timeout is None else timeout,
-            )
-        except openai.APITimeoutError as exc:
-            raise LlmTimeout("LLM request timed out") from exc
-        except openai.OpenAIError as exc:
-            raise LlmError(f"LLM request failed: {exc}") from exc
+    def _extra(self) -> dict[str, object]:
+        if not self._reasoning_effort:
+            return {}
+        return {"extra_body": {"reasoning_effort": self._reasoning_effort}}
 
+    def _reply_from_completion(self, completion) -> LlmReply:
         try:
             content = completion.choices[0].message.content
         except (AttributeError, IndexError, TypeError) as exc:
@@ -82,6 +69,115 @@ class LlmClient:
             content=content,
             prompt_tokens=int(getattr(usage, "prompt_tokens", 0) or 0),
             completion_tokens=int(getattr(usage, "completion_tokens", 0) or 0),
+        )
+
+    def _chat_once(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        timeout: float | None,
+        temperature: float,
+        max_tokens: int,
+    ) -> LlmReply:
+        try:
+            completion = self._client.chat.completions.create(
+                model=self._model,
+                messages=messages,
+                temperature=temperature,
+                max_tokens=max_tokens,
+                timeout=self._timeout if timeout is None else timeout,
+                **self._extra(),
+            )
+        except openai.APITimeoutError as exc:
+            raise LlmTimeout("LLM request timed out") from exc
+        except openai.OpenAIError as exc:
+            raise LlmError(f"LLM request failed: {exc}") from exc
+        return self._reply_from_completion(completion)
+
+    def chat_with_usage(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        timeout: float | None = None,
+        temperature: float = 0.0,
+        max_tokens: int = 4096,
+    ) -> LlmReply:
+        options: dict[str, object] = {
+            "model": self._model,
+            "messages": messages,
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+            "timeout": self._timeout if timeout is None else timeout,
+            "stream": True,
+            **self._extra(),
+        }
+        try:
+            result = self._client.chat.completions.create(
+                **options, stream_options={"include_usage": True}
+            )
+        except openai.BadRequestError:
+            try:
+                result = self._client.chat.completions.create(**options)
+            except openai.APITimeoutError as exc:
+                raise LlmTimeout("LLM request timed out") from exc
+            except openai.OpenAIError as exc:
+                raise LlmError(f"LLM request failed: {exc}") from exc
+        except openai.APITimeoutError as exc:
+            raise LlmTimeout("LLM request timed out") from exc
+        except openai.OpenAIError as exc:
+            raise LlmError(f"LLM request failed: {exc}") from exc
+
+        if hasattr(result, "choices"):  # 兼容仍返回一次性 JSON 的网关/测试桩
+            return self._reply_from_completion(result)
+
+        parts: list[str] = []
+        prompt_tokens = 0
+        completion_tokens = 0
+        received_chunk = False
+        try:
+            with result:
+                for chunk in result:
+                    received_chunk = True
+                    usage = getattr(chunk, "usage", None)
+                    if usage is not None:
+                        prompt_tokens = int(getattr(usage, "prompt_tokens", 0) or 0)
+                        completion_tokens = int(
+                            getattr(usage, "completion_tokens", 0) or 0
+                        )
+                    if not chunk.choices:
+                        continue
+                    text = getattr(chunk.choices[0].delta, "content", None)
+                    if isinstance(text, str):
+                        parts.append(text)
+        except openai.APITimeoutError as exc:
+            raise LlmTimeout("LLM stream timed out") from exc
+        except openai.OpenAIError:
+            # 网关收到 stream=true 却回了一次性 JSON 时，退回非流式再取一次
+            return self._chat_once(
+                messages,
+                timeout=timeout,
+                temperature=temperature,
+                max_tokens=max_tokens,
+            )
+
+        content = "".join(parts)
+        if not content.strip():
+            if not received_chunk:
+                # 网关未按 SSE 返回（例如测试桩直接回 JSON）时再走一次非流式
+                fallback_timeout = min(
+                    self._timeout if timeout is None else timeout, 5.0
+                )
+                return self._chat_once(
+                    messages,
+                    timeout=fallback_timeout,
+                    temperature=temperature,
+                    max_tokens=max_tokens,
+                )
+            raise LlmError("LLM response content is empty")
+        return LlmReply(
+            content=content,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
         )
 
     def chat(
@@ -115,6 +211,7 @@ class LlmClient:
             "max_tokens": max_tokens,
             "timeout": self._timeout if timeout is None else timeout,
             "stream": True,
+            **self._extra(),
         }
         try:
             stream = self._client.chat.completions.create(
@@ -176,4 +273,5 @@ def get_llm_client() -> LlmClient:
         api_key=api_key,
         model=settings.llm_model,
         timeout=float(settings.llm_timeout),
+        reasoning_effort=settings.llm_reasoning_effort,
     )
